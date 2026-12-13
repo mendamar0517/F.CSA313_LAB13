@@ -9,7 +9,7 @@ Oracle нь calc.py-гийн толгойн тайлбар (СПЕЦИФИКАЦ
   [АЛДААНЫ ГЭРЭЭ]     — спекийн мужаас гадуур оролтод ValueError
 """
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import example, given, strategies as st
 
 import calc
 
@@ -155,8 +155,21 @@ def test_total_score_metamorphic_increase(parts, field, delta):
     assert calc.total_score(**bumped) == pytest.approx(calc.total_score(**parts) + diff)
 
 
-@pytest.mark.parametrize("field", FIELDS)
+# results/hypothesis-bug.txt-д Hypothesis-ийн хумисан сөрөг жишээ:
+#   field='lab', parts={бүгд 0.0}, side='high', offset=1  ->  total_score(0, 41, 0, 0, 0) == 41
+# Спек: лаб 0-40, гадуур бол ValueError. Код `lab > 50` гэж шалгадаг тул 40 < lab <= 50 хүлээж авна
+# (нийт оноо 100-аас хэтрэх боломжтой болно). calc.py-г засахгүй — алдааг xfail(strict=True)-ээр тогтооно.
+# @example нь .hypothesis/ (gitignore-д) хавтаснаас үл хамааран сөрөг жишээг clone бүрт ажиллуулна;
+# бусад талбарт мөн адил 1-ээр мужаас гарсан утга (11, 11, 11, 31) өгч ValueError-ыг шалгана.
+LAB_BUG = pytest.mark.xfail(
+    strict=True,
+    reason="calc.total_score: lab > 50 гэж шалгадаг (спек 0-40) — 40 < lab <= 50 үед ValueError өгөхгүй",
+)
+
+
+@pytest.mark.parametrize("field", [f if f != "lab" else pytest.param(f, marks=LAB_BUG) for f in FIELDS])
 @given(parts=valid_parts, side=st.sampled_from(["low", "high"]), offset=offsets)
+@example(parts={"att": 0.0, "lab": 0.0, "quiz1": 0.0, "quiz2": 0.0, "exam": 0.0}, side="high", offset=1)
 def test_total_score_rejects_out_of_range_field(field, parts, side, offset):
     """[АЛДААНЫ ГЭРЭЭ] ТАЛБАР БҮРД: тухайн нэг талбар спекийн мужаас гадуур (доод БА дээд
     тал, 1000 хүртэл зайтай), бусад нь мужид — ValueError гарах ёстой."""
