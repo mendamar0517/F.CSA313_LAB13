@@ -1,0 +1,106 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: .
+configfile: pyproject.toml
+plugins: platformdirs-4.14.10, hypothesis-6.170.36, cov-7.1.0
+collected 111 items
+
+tests_ai1/test_calc.py ................................................. [ 44%]
+..F..............................F......FFF...................           [100%]
+
+=================================== FAILURES ===================================
+______________ test_total_score_out_of_range_raises[5-41-5-5-15] _______________
+
+att = 5, lab = 41, quiz1 = 5, quiz2 = 5, exam = 15
+
+    @pytest.mark.parametrize(
+        "att, lab, quiz1, quiz2, exam",
+        [
+            (-1, 20, 5, 5, 15),   # ирц доор
+            (11, 20, 5, 5, 15),   # ирц дээр
+            (5, -1, 5, 5, 15),    # лаб доор
+            (5, 41, 5, 5, 15),    # лаб дээр (спек: 0-40)
+            (5, 20, -1, 5, 15),   # сорил1 доор
+            (5, 20, 11, 5, 15),   # сорил1 дээр
+            (5, 20, 5, -1, 15),   # сорил2 доор
+            (5, 20, 5, 11, 15),   # сорил2 дээр
+            (5, 20, 5, 5, -1),    # шалгалт доор
+            (5, 20, 5, 5, 31),    # шалгалт дээр
+        ],
+    )
+    def test_total_score_out_of_range_raises(att, lab, quiz1, quiz2, exam):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc.py:118: Failed
+_______ test_total_score_rejects_values_just_outside_boundary[lab-40.01] _______
+
+field = 'lab', value = 40.01
+
+    @pytest.mark.parametrize(
+        "field, value",
+        [(f, v) for f, (lo, hi) in TOTAL_FIELDS.items() for v in (lo - 0.01, hi + 0.01)],
+    )
+    def test_total_score_rejects_values_just_outside_boundary(field, value):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc.py:155: Failed
+______ test_total_score_never_above_100_even_with_max_other_fields[40.01] ______
+
+lab = 40.01
+
+    @pytest.mark.parametrize("lab", [40.01, 45, 50])
+    def test_total_score_never_above_100_even_with_max_other_fields(lab):
+        # Спек: буцаах утга ҮРГЭЛЖ 0-100 — бусад талбар дээд утгатай үед лаб > 40 бол
+        # ValueError гарах ёстой (100-аас их утга буцаах ёсгүй).
+        try:
+            result = calc.total_score(10, lab, 10, 10, 30)
+        except ValueError:
+            return
+>       assert 0 <= result <= 100, f"total_score 100-аас хэтэрсэн: {result}"
+E       AssertionError: total_score 100-аас хэтэрсэн: 100.00999999999999
+E       assert 100.00999999999999 <= 100
+
+tests_ai1/test_calc.py:167: AssertionError
+_______ test_total_score_never_above_100_even_with_max_other_fields[45] ________
+
+lab = 45
+
+    @pytest.mark.parametrize("lab", [40.01, 45, 50])
+    def test_total_score_never_above_100_even_with_max_other_fields(lab):
+        # Спек: буцаах утга ҮРГЭЛЖ 0-100 — бусад талбар дээд утгатай үед лаб > 40 бол
+        # ValueError гарах ёстой (100-аас их утга буцаах ёсгүй).
+        try:
+            result = calc.total_score(10, lab, 10, 10, 30)
+        except ValueError:
+            return
+>       assert 0 <= result <= 100, f"total_score 100-аас хэтэрсэн: {result}"
+E       AssertionError: total_score 100-аас хэтэрсэн: 105
+E       assert 105 <= 100
+
+tests_ai1/test_calc.py:167: AssertionError
+_______ test_total_score_never_above_100_even_with_max_other_fields[50] ________
+
+lab = 50
+
+    @pytest.mark.parametrize("lab", [40.01, 45, 50])
+    def test_total_score_never_above_100_even_with_max_other_fields(lab):
+        # Спек: буцаах утга ҮРГЭЛЖ 0-100 — бусад талбар дээд утгатай үед лаб > 40 бол
+        # ValueError гарах ёстой (100-аас их утга буцаах ёсгүй).
+        try:
+            result = calc.total_score(10, lab, 10, 10, 30)
+        except ValueError:
+            return
+>       assert 0 <= result <= 100, f"total_score 100-аас хэтэрсэн: {result}"
+E       AssertionError: total_score 100-аас хэтэрсэн: 110
+E       assert 110 <= 100
+
+tests_ai1/test_calc.py:167: AssertionError
+=========================== short test summary info ============================
+FAILED tests_ai1/test_calc.py::test_total_score_out_of_range_raises[5-41-5-5-15]
+FAILED tests_ai1/test_calc.py::test_total_score_rejects_values_just_outside_boundary[lab-40.01]
+FAILED tests_ai1/test_calc.py::test_total_score_never_above_100_even_with_max_other_fields[40.01]
+FAILED tests_ai1/test_calc.py::test_total_score_never_above_100_even_with_max_other_fields[45]
+FAILED tests_ai1/test_calc.py::test_total_score_never_above_100_even_with_max_other_fields[50]
+======================== 5 failed, 106 passed in 0.17s =========================

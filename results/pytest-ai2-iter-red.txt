@@ -1,0 +1,90 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: .
+configfile: pyproject.toml
+plugins: platformdirs-4.14.10, hypothesis-6.170.36, cov-7.1.0
+collected 169 items
+
+tests_ai2/test_calc.py ................................................. [ 28%]
+...............................F................F.....................FF [ 71%]
+................................................                         [100%]
+
+=================================== FAILURES ===================================
+___________________ test_lab_score_specification_upper_bound ___________________
+
+    def test_lab_score_specification_upper_bound():
+        # Лабораторийн дээд хязгаар спецификацийн дагуу 40 байх ёстой.
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc.py:232: Failed
+___ test_total_score_rejects_fractional_out_of_range_values[5-40.01-5-5-15] ____
+
+att = 5, lab = 40.01, quiz1 = 5, quiz2 = 5, exam = 15
+
+    @pytest.mark.parametrize(
+        ("att", "lab", "quiz1", "quiz2", "exam"),
+        [
+            (-0.01, 20, 5, 5, 15),
+            (10.01, 20, 5, 5, 15),
+            (5, -0.01, 5, 5, 15),
+            (5, 40.01, 5, 5, 15),
+            (5, 20, -0.01, 5, 15),
+            (5, 20, 10.01, 5, 15),
+            (5, 20, 5, -0.01, 15),
+            (5, 20, 5, 10.01, 15),
+            (5, 20, 5, 5, -0.01),
+            (5, 20, 5, 5, 30.01),
+        ],
+    )
+    def test_total_score_rejects_fractional_out_of_range_values(
+        att, lab, quiz1, quiz2, exam
+    ):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc.py:292: Failed
+_____________ test_total_score_lab_specification_limit[args0-True] _____________
+
+args = (10, 41, 10, 10, 30), expected_error = True
+
+    @pytest.mark.parametrize(
+        ("args", "expected_error"),
+        [
+            ((10, 41, 10, 10, 30), True),
+            ((10, 40.01, 10, 10, 30), True),
+            ((10, 40, 10, 10, 30), False),
+            ((10, 39.99, 10, 10, 30), False),
+        ],
+    )
+    def test_total_score_lab_specification_limit(args, expected_error):
+        if expected_error:
+>           with pytest.raises(ValueError):
+E           Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc.py:352: Failed
+_____________ test_total_score_lab_specification_limit[args1-True] _____________
+
+args = (10, 40.01, 10, 10, 30), expected_error = True
+
+    @pytest.mark.parametrize(
+        ("args", "expected_error"),
+        [
+            ((10, 41, 10, 10, 30), True),
+            ((10, 40.01, 10, 10, 30), True),
+            ((10, 40, 10, 10, 30), False),
+            ((10, 39.99, 10, 10, 30), False),
+        ],
+    )
+    def test_total_score_lab_specification_limit(args, expected_error):
+        if expected_error:
+>           with pytest.raises(ValueError):
+E           Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc.py:352: Failed
+=========================== short test summary info ============================
+FAILED tests_ai2/test_calc.py::test_lab_score_specification_upper_bound - Fai...
+FAILED tests_ai2/test_calc.py::test_total_score_rejects_fractional_out_of_range_values[5-40.01-5-5-15]
+FAILED tests_ai2/test_calc.py::test_total_score_lab_specification_limit[args0-True]
+FAILED tests_ai2/test_calc.py::test_total_score_lab_specification_limit[args1-True]
+======================== 4 failed, 165 passed in 0.20s =========================
