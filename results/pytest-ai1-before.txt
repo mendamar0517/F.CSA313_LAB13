@@ -1,0 +1,47 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/claude/lab13
+configfile: pyproject.toml
+plugins: platformdirs-4.14.10, hypothesis-6.170.36, cov-7.1.0
+collected 59 items
+
+tests_ai1/test_calc.py ................................................. [ 83%]
+..F.......                                                               [100%]
+
+=================================== FAILURES ===================================
+______________ test_total_score_out_of_range_raises[5-41-5-5-15] _______________
+
+att = 5, lab = 41, quiz1 = 5, quiz2 = 5, exam = 15
+
+    @pytest.mark.parametrize(
+        "att, lab, quiz1, quiz2, exam",
+        [
+            (-1, 20, 5, 5, 15),   # ирц доор
+            (11, 20, 5, 5, 15),   # ирц дээр
+            (5, -1, 5, 5, 15),    # лаб доор
+            (5, 41, 5, 5, 15),    # лаб дээр (спек: 0-40)
+            (5, 20, -1, 5, 15),   # сорил1 доор
+            (5, 20, 11, 5, 15),   # сорил1 дээр
+            (5, 20, 5, -1, 15),   # сорил2 доор
+            (5, 20, 5, 11, 15),   # сорил2 дээр
+            (5, 20, 5, 5, -1),    # шалгалт доор
+            (5, 20, 5, 5, 31),    # шалгалт дээр
+        ],
+    )
+    def test_total_score_out_of_range_raises(att, lab, quiz1, quiz2, exam):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc.py:118: Failed
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.3-final-0 ________________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      0     30      0   100%
+-----------------------------------------------------
+TOTAL        39      0     30      0   100%
+Coverage JSON written to file results/cov-ai1-before.json
+=========================== short test summary info ============================
+FAILED tests_ai1/test_calc.py::test_total_score_out_of_range_raises[5-41-5-5-15]
+========================= 1 failed, 58 passed in 0.19s =========================
