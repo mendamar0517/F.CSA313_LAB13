@@ -1,0 +1,54 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/claude/lab13
+configfile: pyproject.toml
+plugins: platformdirs-4.14.10, hypothesis-6.170.36, cov-7.1.0
+collected 16 items
+
+tests_hypothesis/test_properties.py ............F...                     [100%]
+
+=================================== FAILURES ===================================
+_______________ test_total_score_rejects_out_of_range_field[lab] _______________
+
+field = 'lab'
+
+    @pytest.mark.parametrize("field", FIELDS)
+>   @given(parts=valid_parts, side=st.sampled_from(["low", "high"]), offset=offsets)
+                   ^^^^^^^^
+
+tests_hypothesis/test_properties.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+field = 'lab', parts = {'att': 0.0, 'exam': 0.0, 'lab': 0.0, 'quiz1': 0.0, ...}
+side = 'high', offset = 1
+
+    @pytest.mark.parametrize("field", FIELDS)
+    @given(parts=valid_parts, side=st.sampled_from(["low", "high"]), offset=offsets)
+    def test_total_score_rejects_out_of_range_field(field, parts, side, offset):
+        """[АЛДААНЫ ГЭРЭЭ] ТАЛБАР БҮРД: тухайн нэг талбар спекийн мужаас гадуур (доод БА дээд
+        тал, 1000 хүртэл зайтай), бусад нь мужид — ValueError гарах ёстой."""
+        lo, hi = SPEC_RANGE[field]
+        args = dict(parts)
+        args[field] = push_out(lo, hi, side, offset)
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+E       Failing test case: test_total_score_rejects_out_of_range_field(
+E           field='lab',
+E           parts={'att': 0.0,
+E               'lab': 0.0,
+E               'quiz1': 0.0,
+E               'quiz2': 0.0,
+E               'exam': 0.0},  # or any other generated value
+E           side='high',
+E           offset=1,
+E       )
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               /home/claude/lab13/calc.py:64
+
+tests_hypothesis/test_properties.py:166: Failed
+================================== Hypothesis ==================================
+`git apply .hypothesis/patches/2026-12-13--bf6bf45a.patch` to add failing test cases to your code.
+=========================== short test summary info ============================
+FAILED tests_hypothesis/test_properties.py::test_total_score_rejects_out_of_range_field[lab]
+========================= 1 failed, 15 passed in 1.42s =========================
